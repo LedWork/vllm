@@ -41,6 +41,7 @@ from vllm.distributed.parallel_state import (
 )
 from vllm.forward_context import ForwardContext
 from vllm.logger import init_logger
+from vllm.platforms import current_platform
 from vllm.utils.network_utils import get_ip, make_zmq_path, make_zmq_socket
 from vllm.v1.attention.backend import AttentionMetadata
 from vllm.v1.attention.backends.utils import get_kv_cache_layout
@@ -1255,7 +1256,7 @@ class MooncakeConnectorWorker:
                     curr_tensor_size_bytes // self.num_blocks
                 )
 
-                kernel_block_size = cache.shape[-2 if self.use_mla else -3]
+                kernel_block_size = cache.shape[-2 if (self.use_mla or current_platform.is_cpu()) else -3]
                 assert self.block_size == kernel_block_size
                 kv_data_ptrs.append(base_addr)
                 kv_data_lens.append(curr_tensor_size_bytes)
